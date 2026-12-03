@@ -129,7 +129,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
           <p className="text-foreground-muted font-mono text-xs break-all">{pubkey?.toBase58()}</p>
         </div>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm pointer-coarse:min-h-11"
           onClick={() => {
             disconnect(butrWallet.connector.id);
           }}
@@ -142,7 +142,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
       <Row label="Balance">{balance}</Row>
       <div className="flex flex-wrap gap-2">
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!signMessage}
           onClick={() => {
             void handleSign();
@@ -152,7 +152,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
           Sign &quot;Hello from butr + adapter&quot;
         </button>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!pubkey}
           onClick={() => {
             void handleSendTx();

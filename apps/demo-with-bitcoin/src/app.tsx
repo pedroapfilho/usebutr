@@ -99,7 +99,7 @@ const Connected = ({
           <p className="text-foreground-muted font-mono text-xs break-all">{addr}</p>
         </div>
         <button
-          className="border-border-strong hover:bg-surface-subtle shrink-0 rounded-md border bg-white px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle shrink-0 rounded-md border bg-white px-3 py-1.5 text-sm pointer-coarse:min-h-11"
           onClick={onDisconnect}
           type="button"
         >
@@ -121,7 +121,7 @@ const Connected = ({
       </Row>
       <div className="flex flex-wrap gap-2">
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!wallet.connector.signMessage}
           onClick={() => {
             void handleSign();
@@ -131,7 +131,7 @@ const Connected = ({
           Sign &quot;Hello from butr + bitcoinjs-lib&quot;
         </button>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!wallet.connector.signTransaction}
           onClick={() => {
             void handleSignPsbt();

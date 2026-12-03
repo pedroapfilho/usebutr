@@ -84,7 +84,7 @@ const AccountRow = ({ account, wallet }: { account: Account; wallet: ConnectedWa
           {signIndicator}
           <button
             aria-label={state.kind === "signing" ? "Signing…" : "Sign"}
-            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50"
+            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-3"
             disabled={state.kind === "signing"}
             onClick={() => {
               void handleSign(signMessage);
@@ -222,7 +222,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {isActive ? null : (
             <button
-              className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+              className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
               onClick={() => {
                 setActive(wallet.connector.id);
               }}
@@ -232,7 +232,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
             </button>
           )}
           <button
-            className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+            className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
             onClick={() => {
               disconnect(wallet.connector.id);
             }}
@@ -260,7 +260,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
       </dl>
       {wallet.connector.requestAccounts ? (
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
           onClick={() => {
             void requestAccounts(wallet.connector.id);
           }}

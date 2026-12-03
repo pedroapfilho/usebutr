@@ -44,7 +44,7 @@ const InstallTabs = () => {
           <button
             aria-selected={label === active}
             className={cn(
-              "focus-visible:outline-ring rounded-t-md px-3 py-1.5 font-mono text-sm focus-visible:outline-2 focus-visible:-outline-offset-2",
+              "focus-visible:outline-ring rounded-t-md px-3 py-1.5 font-mono text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3",
               label === active
                 ? "text-foreground border-primary -mb-px border-b-2"
                 : "text-muted-foreground hover:text-foreground",

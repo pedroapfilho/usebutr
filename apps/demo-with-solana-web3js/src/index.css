@@ -40,3 +40,26 @@
   --color-warning-foreground-strong: var(--color-amber-800);
   --color-warning-surface: var(--color-amber-50);
 }
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :is(button, a, [role="button"]):not(:disabled):active {
+    opacity: 0.7;
+  }
+}

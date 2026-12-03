@@ -181,3 +181,26 @@
   --color-brand-shadow: #eda134;
   --color-brand-mid: #f2a337;
 }
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :is(button, a, [role="button"]):not(:disabled):active {
+    opacity: 0.7;
+  }
+}

@@ -189,18 +189,20 @@ const Connected = ({
 
   return (
     <section className="space-y-4">
-      <div className="border-success-border bg-success-surface flex items-center justify-between rounded-lg border p-4">
-        <div>
+      <div className="border-success-border bg-success-surface flex items-center justify-between gap-3 rounded-lg border p-4">
+        <div className="min-w-0">
           <p className="text-success-foreground text-xs font-medium tracking-wide uppercase">
             Connected
           </p>
-          <p className="text-foreground-primary font-mono text-sm">{wallet.connector.name}</p>
+          <p className="text-foreground-primary font-mono text-sm wrap-anywhere">
+            {wallet.connector.name}
+          </p>
           <p className="text-foreground-muted font-mono text-xs break-all">
             {wallet.account.walletAddress}
           </p>
         </div>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle shrink-0 rounded-md border bg-white px-3 py-1.5 text-sm"
           onClick={onDisconnect}
           type="button"
         >
@@ -249,7 +251,7 @@ const Connected = ({
         </Row>
       ) : null}
       {shownError !== null && shownError !== "" ? (
-        <p className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm">
+        <p className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm wrap-anywhere">
           {shownError}
         </p>
       ) : null}
@@ -285,13 +287,13 @@ const Content = () => {
                   {wallet.icon !== undefined && wallet.icon !== "" ? (
                     <img
                       alt=""
-                      className="size-6 rounded"
+                      className="size-6 shrink-0 rounded object-cover"
                       height={24}
                       src={wallet.icon}
                       width={24}
                     />
                   ) : null}
-                  <span className="font-medium">{wallet.name}</span>
+                  <span className="min-w-0 font-medium wrap-anywhere">{wallet.name}</span>
                 </button>
               </li>
             ))}

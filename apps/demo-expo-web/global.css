@@ -48,6 +48,7 @@
 .native-action-row {
   flex-direction: row;
   gap: 8px;
+  margin-left: auto;
 }
 
 .native-active-badge {
@@ -78,6 +79,8 @@
   align-items: flex-start;
   flex-direction: row;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .native-active-icon {
@@ -90,6 +93,7 @@
   color: #171717;
   font-size: 16px;
   font-weight: 600;
+  flex-shrink: 1;
 }
 
 .native-body-small {
@@ -101,6 +105,8 @@
 .native-brand-platform-list {
   flex-direction: row;
   gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .native-chain-chip {
@@ -343,6 +349,7 @@
   align-items: center;
   flex-direction: row;
   gap: 8px;
+  flex-shrink: 1;
 }
 
 .native-wallet-icon {
@@ -355,6 +362,7 @@
   color: #171717;
   font-size: 14px;
   font-weight: 500;
+  flex-shrink: 1;
 }
 
 .native-wallet-row {
@@ -369,10 +377,13 @@
   padding-right: 16px;
   padding-top: 12px;
   padding-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .native-wallet-row-left {
   align-items: center;
   flex-direction: row;
   gap: 12px;
+  flex-shrink: 1;
 }

@@ -2,9 +2,18 @@
 @import "@fontsource-variable/geist/index.css";
 
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
   --color-brand: oklch(0.852 0.199 91.936);
   --color-brand-foreground: oklch(0.421 0.095 57.708);
+}
+
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
 }
 
 :root {

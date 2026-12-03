@@ -18,7 +18,13 @@ import {
   useWalletManager,
 } from "@usebutr/react";
 import Image from "next/image";
-import { type ChangeEvent, type ReactNode, type SyntheticEvent, useState } from "react";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 type SignState =
   | { kind: "idle" }
@@ -342,6 +348,15 @@ const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   );
 };
 
+const subscribeToNothing = () => () => undefined;
+
+const useIsClient = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+
 const WalletPicker = ({
   available,
   hasConnected,
@@ -349,6 +364,12 @@ const WalletPicker = ({
   available: ReadonlyArray<WalletAdapter>;
   hasConnected: boolean;
 }) => {
+  const isClient = useIsClient();
+
+  if (available.length === 0 && !isClient) {
+    return null;
+  }
+
   if (available.length === 0 && !hasConnected) {
     return (
       <section className="border-border-default bg-surface-subtle rounded-lg border p-6">

@@ -1,6 +1,6 @@
 import type { WalletAdapter, WalletGroup } from "@usebutr/core";
 import { groupByWallet } from "@usebutr/core";
-import { useConnect } from "@usebutr/react";
+import { useConnect, useIsHydrated } from "@usebutr/react";
 
 const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   const { connect, connectingId } = useConnect();
@@ -53,6 +53,12 @@ const WalletPicker = ({
   available: ReadonlyArray<WalletAdapter>;
   hasConnected: boolean;
 }) => {
+  const isHydrated = useIsHydrated();
+
+  if (available.length === 0 && !isHydrated) {
+    return null;
+  }
+
   if (available.length === 0 && !hasConnected) {
     return (
       <section className="border-border-default bg-surface-subtle rounded-lg border p-6">

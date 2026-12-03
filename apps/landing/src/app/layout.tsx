@@ -13,7 +13,9 @@ const geist = Geist({
 });
 
 const geistMono = Geist_Mono({
+  adjustFontFallback: false,
   display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
   subsets: ["latin"],
   variable: "--font-geist-mono",
 });

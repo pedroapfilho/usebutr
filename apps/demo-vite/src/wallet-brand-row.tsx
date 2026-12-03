@@ -32,7 +32,7 @@ const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
             <button
               aria-busy={isConnecting}
               aria-label={`${brand.name} (${adapter.chainPlatform})`}
-              className="hover:border-brand hover:bg-brand/10 hover:text-brand-accent border-border-strong min-h-11 rounded-md border px-2 py-1 font-mono text-xs uppercase transition-colors disabled:opacity-50 motion-reduce:transition-none"
+              className="hover:border-brand hover:bg-brand/10 hover:text-brand-accent border-border-strong min-h-11 rounded-md border px-2 py-1 font-mono text-xs uppercase transition duration-150 ease-out disabled:opacity-50 motion-reduce:transition-none"
               disabled={isConnecting}
               key={adapter.id}
               onClick={() => {

@@ -23,7 +23,7 @@ for (const width of [320, 390, 1280]) {
     expect(await fitsViewport()).toBe(true);
 
     await page.getByRole("button", { name: `${LONG_ERROR_WALLET}, evm` }).click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
     expect(await fitsViewport()).toBe(true);
 
     await page.getByRole("button", { name: `${LONG_NAME_WALLET}, evm` }).click();

@@ -28,7 +28,7 @@ const RouteError = ({ error, retry }: RouteErrorProps) => {
         This page failed to render. Try again, and if it keeps happening, reload the page.
       </p>
       <button
-        className="border-border-strong hover:bg-surface-subtle mt-6 rounded-md border px-3 py-1.5 text-sm"
+        className="border-border-strong hover:bg-surface-subtle mt-6 rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
         onClick={retry}
         type="button"
       >

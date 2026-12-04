@@ -56,7 +56,7 @@ const ChainPicker = ({
         ))}
       </select>
       {switchError === null ? null : (
-        <p className="text-danger-accent mt-1 text-xs" role="alert">
+        <p className="text-danger-accent mt-1 text-xs wrap-anywhere" role="alert">
           {switchError}
         </p>
       )}

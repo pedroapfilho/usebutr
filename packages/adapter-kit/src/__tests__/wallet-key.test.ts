@@ -11,6 +11,8 @@ describe("toWalletKey", () => {
     ["Nova Wallet", "nova"],
     ["SubWallet", "subwallet"],
     ["Coinbase Wallet", "coinbase"],
+    ["欧易钱包", "欧易钱包"],
+    ["محفظة نور", "محفظةنور"],
   ])("keys %s as %s", (name, key) => {
     expect(toWalletKey(name)).toBe(key);
   });

@@ -26,7 +26,7 @@ const Content = () => {
       {error ? (
         <p
           aria-live="assertive"
-          className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm"
+          className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm wrap-anywhere"
           role="alert"
         >
           {error.kind}: {error.message}

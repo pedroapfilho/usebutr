@@ -59,7 +59,7 @@ const PairingDialog = () => {
     <dialog
       aria-label="WalletConnect pairing"
       aria-modal="true"
-      className="border-border-default bg-surface-base m-auto w-full max-w-sm rounded-xl border p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:flex open:flex-col"
+      className="border-border-default bg-surface-base size-dialog m-auto rounded-xl border p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:flex open:flex-col"
       closedby="any"
       ref={dialogRef}
     >
@@ -67,7 +67,7 @@ const PairingDialog = () => {
         <h2 className="font-semibold">Scan with your wallet</h2>
         <button
           aria-label="Close dialog"
-          className="text-foreground-disabled hover:bg-surface-muted hover:text-foreground-secondary rounded p-1"
+          className="text-foreground-disabled hover:bg-surface-muted hover:text-foreground-secondary rounded p-1 pointer-coarse:size-11"
           onClick={clearPairingUri}
           type="button"
         >
@@ -85,7 +85,7 @@ const PairingDialog = () => {
           />
         ) : null}
         <button
-          className="border-border-strong hover:bg-surface-subtle min-h-11 rounded-md border px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle min-h-11 min-w-24 rounded-md border px-3 py-1.5 text-sm"
           onClick={() => {
             void handleCopy();
           }}

@@ -12,7 +12,7 @@ const slugify = (platformPrefix: string, name: string): string => {
   const slug = name
     .trim()
     .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/gv, "-");
+    .replaceAll(/[^\p{L}\p{N}]+/gv, "-");
 
   return `wallet-standard:${platformPrefix}-${slug}`;
 };

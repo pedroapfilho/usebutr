@@ -28,7 +28,7 @@ const SiteHeader = () => (
       </a>
       <nav aria-label="Primary" className="flex items-center gap-1">
         <a
-          className="text-foreground-subtle hover:text-foreground-primary rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+          className="text-foreground-subtle hover:text-foreground-primary rounded-md px-3 py-1.5 text-sm font-medium transition-colors pointer-coarse:py-3"
           href={DOCS_URL}
         >
           Docs

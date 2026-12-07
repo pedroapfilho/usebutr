@@ -1,10 +1,7 @@
 import type { WalletGroup } from "@usebutr/core";
 import { useConnect } from "@usebutr/react";
-import type { SyntheticEvent } from "react";
 
-const hideBrokenImage = (event: SyntheticEvent<HTMLImageElement>) => {
-  event.currentTarget.hidden = true;
-};
+import { hideBrokenImage } from "./hide-broken-image";
 
 const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   const { connect, connectingId } = useConnect();
@@ -49,4 +46,4 @@ const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   );
 };
 
-export { WalletBrandRow, hideBrokenImage };
+export { WalletBrandRow };

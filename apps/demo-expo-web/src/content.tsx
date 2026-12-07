@@ -188,7 +188,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
           {wallet.connector.icon !== undefined && wallet.connector.icon !== "" ? (
             <Image className="native-active-icon" source={{ uri: wallet.connector.icon }} />
           ) : null}
-          <View>
+          <View className="shrink">
             <View className="native-title-row">
               <Text className="native-active-name">{wallet.connector.name}</Text>
               {isActive ? (

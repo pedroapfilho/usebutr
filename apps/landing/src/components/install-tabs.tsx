@@ -13,6 +13,12 @@ const MANAGERS = [
   { command: "bun add @usebutr/react @usebutr/wallets zustand", label: "bun" },
 ] as const;
 
+const ICON_CLASSES =
+  "absolute size-4 transition duration-200 ease-out motion-reduce:transition-none";
+
+const ICON_SHOWN = "scale-100 opacity-100 blur-none";
+const ICON_HIDDEN = "scale-50 opacity-0 blur-xs";
+
 type Manager = (typeof MANAGERS)[number]["label"];
 
 /** Package-manager tabs over one install command, with a copy affordance. */
@@ -44,7 +50,7 @@ const InstallTabs = () => {
           <button
             aria-selected={label === active}
             className={cn(
-              "focus-visible:outline-ring rounded-t-md px-3 py-1.5 font-mono text-sm focus-visible:outline-2 focus-visible:-outline-offset-2",
+              "focus-visible:outline-ring rounded-t-md px-3 py-1.5 font-mono text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:py-3",
               label === active
                 ? "text-foreground border-primary -mb-px border-b-2"
                 : "text-muted-foreground hover:text-foreground",
@@ -77,34 +83,31 @@ const InstallTabs = () => {
           }}
           type="button"
         >
-          {copied ? (
-            <svg
-              aria-hidden="true"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-            >
-              <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          ) : (
-            <svg
-              aria-hidden="true"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-            >
-              <rect height="13" rx="2" ry="2" width="13" x="9" y="9" />
-              <path
-                d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          )}
+          <svg
+            aria-hidden="true"
+            className={cn(ICON_CLASSES, copied ? ICON_SHOWN : ICON_HIDDEN)}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            className={cn(ICON_CLASSES, copied ? ICON_HIDDEN : ICON_SHOWN)}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+          >
+            <rect height="13" rx="2" ry="2" width="13" x="9" y="9" />
+            <path
+              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span
             aria-hidden="true"
             className="size-touch-target absolute top-1/2 left-1/2 -translate-1/2 pointer-fine:hidden"

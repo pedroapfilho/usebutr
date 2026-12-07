@@ -39,7 +39,7 @@ const FooterColumn = ({ links, title }: FooterColumnProps) => (
       {links.map((link) => (
         <li className="text-base sm:text-sm" key={link.label}>
           <a
-            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring rounded-sm font-normal focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring rounded-sm font-normal transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
             href={link.href}
           >
             {link.label}

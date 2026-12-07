@@ -21,7 +21,7 @@ const WalletConnectDialog = ({
     <dialog
       aria-label="Connect wallet"
       aria-modal="true"
-      className="border-border-default bg-surface-base m-auto w-full max-w-sm rounded-xl border p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:flex open:flex-col"
+      className="border-border-default bg-surface-base size-dialog m-auto rounded-xl border p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:flex open:flex-col"
       closedby="any"
       onClose={onClose}
       ref={dialogRef}
@@ -30,14 +30,14 @@ const WalletConnectDialog = ({
         <h2 className="font-semibold">Connect a wallet</h2>
         <button
           aria-label="Close dialog"
-          className="text-foreground-disabled hover:bg-surface-muted hover:text-foreground-secondary rounded p-1"
+          className="text-foreground-disabled hover:bg-surface-muted hover:text-foreground-secondary rounded p-1 pointer-coarse:size-11"
           onClick={onClose}
           type="button"
         >
           ✕
         </button>
       </div>
-      <ul className="divide-divider divide-y">
+      <ul className="divide-divider divide-y overflow-y-auto overscroll-contain">
         {brands.map((brand) => (
           <li key={brand.walletKey}>
             <div className="px-4 py-3">

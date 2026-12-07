@@ -55,7 +55,7 @@ const AccountRow = ({ account, wallet }: { account: Account; wallet: ConnectedWa
           {signIndicator}
           <button
             aria-label={state.kind === "signing" ? "Signing…" : "Sign"}
-            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50"
+            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-3"
             disabled={state.kind === "signing"}
             onClick={() => {
               void handleSign(signMessage);

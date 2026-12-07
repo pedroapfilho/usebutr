@@ -1,20 +1,26 @@
 import type { WalletAdapter, WalletGroup } from "@usebutr/core";
 import { groupByWallet } from "@usebutr/core";
-import { useConnect } from "@usebutr/react";
+import { useConnect, useIsHydrated } from "@usebutr/react";
 
 const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   const { connect, connectingId } = useConnect();
 
   return (
     <div className="border-border-default rounded-lg border bg-white px-4 py-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-3">
           {brand.icon !== undefined && brand.icon !== "" ? (
-            <img alt="" className="size-6 rounded" height={24} src={brand.icon} width={24} />
+            <img
+              alt=""
+              className="size-6 shrink-0 rounded object-cover"
+              height={24}
+              src={brand.icon}
+              width={24}
+            />
           ) : null}
-          <span className="font-medium">{brand.name}</span>
+          <span className="min-w-0 font-medium wrap-anywhere">{brand.name}</span>
         </span>
-        <span className="flex gap-2">
+        <span className="ml-auto flex flex-wrap justify-end gap-2">
           {brand.adapters.map((adapter) => {
             const isConnecting = connectingId === adapter.id;
 
@@ -47,6 +53,12 @@ const WalletPicker = ({
   available: ReadonlyArray<WalletAdapter>;
   hasConnected: boolean;
 }) => {
+  const isHydrated = useIsHydrated();
+
+  if (available.length === 0 && !isHydrated) {
+    return null;
+  }
+
   if (available.length === 0 && !hasConnected) {
     return (
       <section className="border-border-default bg-surface-subtle rounded-lg border p-6">

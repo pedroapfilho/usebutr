@@ -18,13 +18,23 @@ import {
   useWalletManager,
 } from "@usebutr/react";
 import Image from "next/image";
-import { type ChangeEvent, type ReactNode, useState } from "react";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 type SignState =
   | { kind: "idle" }
   | { kind: "signing" }
   | { kind: "ok" }
   | { kind: "error"; message: string };
+
+const hideBrokenImage = (event: SyntheticEvent<HTMLImageElement>) => {
+  event.currentTarget.hidden = true;
+};
 
 const SIGN_MESSAGE_TEXT = "Hello from the butr demo";
 
@@ -74,7 +84,7 @@ const AccountRow = ({ account, wallet }: { account: Account; wallet: ConnectedWa
           {signIndicator}
           <button
             aria-label={state.kind === "signing" ? "Signing…" : "Sign"}
-            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50"
+            className="border-border-strong hover:bg-surface-subtle rounded border bg-white px-2 py-0.5 text-xs disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-3"
             disabled={state.kind === "signing"}
             onClick={() => {
               void handleSign(signMessage);
@@ -156,7 +166,7 @@ const ChainPicker = ({
         ))}
       </select>
       {switchError === null ? null : (
-        <p className="text-danger-accent mt-1 text-xs" role="alert">
+        <p className="text-danger-accent mt-1 text-xs wrap-anywhere" role="alert">
           {switchError}
         </p>
       )}
@@ -185,22 +195,23 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
 
   return (
     <div className="border-border-default space-y-3 rounded-lg border bg-white p-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {wallet.connector.icon !== undefined && wallet.connector.icon !== "" ? (
             <Image
               alt=""
-              className="size-8 rounded"
+              className="size-8 shrink-0 rounded object-cover"
               height={32}
+              onError={hideBrokenImage}
               src={wallet.connector.icon}
               width={32}
             />
           ) : null}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold">{wallet.connector.name}</h3>
+              <h3 className="min-w-0 font-semibold wrap-anywhere">{wallet.connector.name}</h3>
               {isActive ? (
-                <span className="bg-success-surface-hover text-success-foreground rounded-full px-2 py-0.5 text-xs font-medium">
+                <span className="bg-success-surface-hover text-success-foreground shrink-0 rounded-full px-2 py-0.5 text-xs font-medium">
                   active
                 </span>
               ) : null}
@@ -208,10 +219,10 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
             <p className="text-foreground-muted text-xs">{wallet.account.chain.name}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {isActive ? null : (
             <button
-              className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+              className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
               onClick={() => {
                 setActive(wallet.connector.id);
               }}
@@ -221,7 +232,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
             </button>
           )}
           <button
-            className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+            className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
             onClick={() => {
               disconnect(wallet.connector.id);
             }}
@@ -231,13 +242,13 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
           </button>
         </div>
       </div>
-      <dl className="grid-cols-wallet-detail grid gap-y-1.5 text-sm">
+      <dl className="sm:grid-cols-wallet-detail grid gap-y-1.5 text-sm">
         <dt className="text-foreground-muted">Address</dt>
         <dd>
           <AccountPicker wallet={wallet} />
         </dd>
         <dt className="text-foreground-muted">Balance</dt>
-        <dd className="font-mono text-xs">{balanceText}</dd>
+        <dd className="font-mono text-xs break-all">{balanceText}</dd>
         {switchChain ? (
           <>
             <dt className="text-foreground-muted">Chain</dt>
@@ -249,7 +260,7 @@ const ConnectedWalletCard = ({ wallet }: { wallet: ConnectedWallet }) => {
       </dl>
       {wallet.connector.requestAccounts ? (
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border px-3 py-1.5 text-sm pointer-coarse:min-h-11"
           onClick={() => {
             void requestAccounts(wallet.connector.id);
           }}
@@ -297,14 +308,21 @@ const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
 
   return (
     <div className="border-border-default rounded-lg border bg-white px-4 py-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-3">
           {brand.icon !== undefined && brand.icon !== "" ? (
-            <Image alt="" className="size-6 rounded" height={24} src={brand.icon} width={24} />
+            <Image
+              alt=""
+              className="size-6 shrink-0 rounded object-cover"
+              height={24}
+              onError={hideBrokenImage}
+              src={brand.icon}
+              width={24}
+            />
           ) : null}
-          <span className="font-medium">{brand.name}</span>
+          <span className="min-w-0 font-medium wrap-anywhere">{brand.name}</span>
         </span>
-        <span className="flex gap-2">
+        <span className="ml-auto flex flex-wrap justify-end gap-2">
           {brand.adapters.map((adapter) => {
             const isConnecting = connectingId === adapter.id;
 
@@ -330,6 +348,15 @@ const WalletBrandRow = ({ brand }: { brand: WalletGroup }) => {
   );
 };
 
+const subscribeToNothing = () => () => undefined;
+
+const useIsClient = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+
 const WalletPicker = ({
   available,
   hasConnected,
@@ -337,6 +364,12 @@ const WalletPicker = ({
   available: ReadonlyArray<WalletAdapter>;
   hasConnected: boolean;
 }) => {
+  const isClient = useIsClient();
+
+  if (available.length === 0 && !isClient) {
+    return null;
+  }
+
   if (available.length === 0 && !hasConnected) {
     return (
       <section className="border-border-default bg-surface-subtle rounded-lg border p-6">
@@ -404,7 +437,7 @@ const Content = () => {
       {error ? (
         <p
           aria-live="assertive"
-          className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm"
+          className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm wrap-anywhere"
           role="alert"
         >
           {error.kind}: {error.message}

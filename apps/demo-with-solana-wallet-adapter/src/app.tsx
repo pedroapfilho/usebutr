@@ -118,18 +118,18 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
 
   return (
     <section className="space-y-4">
-      <div className="border-success-border bg-success-surface flex items-center justify-between rounded-lg border p-4">
-        <div>
+      <div className="border-success-border bg-success-surface flex items-center justify-between gap-3 rounded-lg border p-4">
+        <div className="min-w-0">
           <p className="text-success-foreground text-xs font-medium tracking-wide uppercase">
             Connected via adapter bridge
           </p>
-          <p className="text-foreground-primary font-mono text-sm">
+          <p className="text-foreground-primary font-mono text-sm wrap-anywhere">
             {adapter?.adapter.name ?? "—"}
           </p>
           <p className="text-foreground-muted font-mono text-xs break-all">{pubkey?.toBase58()}</p>
         </div>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm pointer-coarse:min-h-11"
           onClick={() => {
             disconnect(butrWallet.connector.id);
           }}
@@ -142,7 +142,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
       <Row label="Balance">{balance}</Row>
       <div className="flex flex-wrap gap-2">
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!signMessage}
           onClick={() => {
             void handleSign();
@@ -152,7 +152,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
           Sign &quot;Hello from butr + adapter&quot;
         </button>
         <button
-          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50"
+          className="border-border-strong hover:bg-surface-subtle rounded-md border bg-white px-3 py-1.5 text-sm disabled:opacity-50 pointer-coarse:min-h-11"
           disabled={!pubkey}
           onClick={() => {
             void handleSendTx();
@@ -180,7 +180,7 @@ const AdapterConsumer = ({ butrWallet }: { butrWallet: ConnectedWallet<"svm"> })
         </Row>
       ) : null}
       {errorMsg !== null && errorMsg !== "" ? (
-        <p className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm">
+        <p className="border-danger-border bg-danger-surface text-danger-foreground rounded-md border p-3 text-sm wrap-anywhere">
           {errorMsg}
         </p>
       ) : null}
@@ -233,13 +233,13 @@ const Content = () => {
                   {wallet.icon !== undefined && wallet.icon !== "" ? (
                     <img
                       alt=""
-                      className="size-6 rounded"
+                      className="size-6 shrink-0 rounded object-cover"
                       height={24}
                       src={wallet.icon}
                       width={24}
                     />
                   ) : null}
-                  <span className="font-medium">{wallet.name}</span>
+                  <span className="min-w-0 font-medium wrap-anywhere">{wallet.name}</span>
                 </button>
               </li>
             ))}

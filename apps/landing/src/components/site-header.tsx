@@ -25,7 +25,7 @@ const SiteHeader = () => (
       <nav aria-label="Primary" className="flex items-center gap-1">
         {NAV_LINKS.map(({ href, label }) => (
           <a
-            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-muted-foreground hover:text-foreground focus-visible:outline-ring rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:py-3"
             href={href}
             key={label}
           >

@@ -34,6 +34,10 @@ describe("slugify", () => {
     expect(slugify("btc", "Phantom")).toBe("wallet-standard:btc-phantom");
     expect(slugify("btc", "Magic Eden")).toBe("wallet-standard:btc-magic-eden");
   });
+
+  it("keeps wallets named in different non-Latin scripts apart", () => {
+    expect(slugify("svm", "欧易钱包")).not.toBe(slugify("svm", "محفظة نور"));
+  });
 });
 
 describe("getFeature", () => {

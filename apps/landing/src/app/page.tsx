@@ -145,7 +145,6 @@ const Page = () => (
 
     <main>
       <script type="application/ld+json">{JSON.stringify(JSON_LD)}</script>
-      {/* Hero */}
       <section className="relative overflow-hidden">
         <BrandMark className="w-hero-glow pointer-events-none absolute top-1/2 -right-24 -translate-y-1/2 opacity-6 select-none max-lg:hidden" />
         <div className="lg:grid-cols-equal-pair relative mx-auto grid w-full max-w-6xl gap-12 px-6 pt-20 pb-16 lg:pt-28 lg:pb-24">
@@ -194,7 +193,6 @@ const Page = () => (
         </div>
       </section>
 
-      {/* Feature cards */}
       <section className="mx-auto w-full max-w-6xl px-6">
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ body, href, title }) => (
@@ -212,7 +210,6 @@ const Page = () => (
         </ul>
       </section>
 
-      {/* Overview */}
       <section className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pt-24 sm:pt-32" id="why">
         <div className="mx-auto max-w-3xl">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Overview</h2>
@@ -227,7 +224,6 @@ const Page = () => (
         </div>
       </section>
 
-      {/* Chains */}
       <section className="mx-auto w-full max-w-6xl px-6 pt-24 sm:pt-32">
         <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Supported chains</h2>
         <p className="text-muted-foreground max-w-measure-60 mt-4 text-lg text-pretty">
@@ -247,7 +243,6 @@ const Page = () => (
         </ul>
       </section>
 
-      {/* Bridge */}
       <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pt-24 sm:pt-32 lg:grid-cols-2">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
@@ -269,7 +264,6 @@ const Page = () => (
         <CodeBlock code={BRIDGE_CODE} />
       </section>
 
-      {/* Closing */}
       <section className="mx-auto w-full max-w-6xl px-6 py-24 sm:py-32">
         <div className="bg-card border-border flex flex-col items-center gap-8 rounded-lg border px-6 py-14 text-center sm:py-20">
           <div>

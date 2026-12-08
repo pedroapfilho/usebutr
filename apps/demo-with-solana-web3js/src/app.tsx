@@ -316,7 +316,7 @@ const Content = () => {
 const App = () => (
   <>
     <a
-      className="sr-only px-4 py-2 text-sm focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded focus:bg-white focus:shadow"
+      className="sr-only px-4 py-2 text-sm focus-visible:not-sr-only focus-visible:fixed focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:rounded focus-visible:bg-white focus-visible:shadow"
       href="#main"
     >
       Skip to content

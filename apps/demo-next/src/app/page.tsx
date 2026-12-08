@@ -277,7 +277,7 @@ const ConnectedList = ({ wallets }: { wallets: ReadonlyArray<ConnectedWallet> })
   <section>
     <h2 className="mb-3 flex items-center gap-2 font-semibold">
       Connected
-      <span className="bg-surface-muted text-foreground-muted rounded-full px-2 py-0.5 font-mono text-xs">
+      <span className="bg-surface-muted text-foreground-muted rounded-full px-2 py-0.5 font-mono text-xs tabular-nums">
         {wallets.length}
       </span>
     </h2>
@@ -450,7 +450,7 @@ const Content = () => {
 const Page = () => (
   <>
     <a
-      className="sr-only px-4 py-2 text-sm focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded focus:bg-white focus:shadow"
+      className="sr-only px-4 py-2 text-sm focus-visible:not-sr-only focus-visible:fixed focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:rounded focus-visible:bg-white focus-visible:shadow"
       href="#main"
     >
       Skip to content

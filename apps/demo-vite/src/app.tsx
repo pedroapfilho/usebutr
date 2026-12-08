@@ -278,7 +278,7 @@ const ConnectedList = ({ count }: { count: number }) => {
     <section>
       <h2 className="mb-4 flex items-center gap-2 font-semibold">
         Connected
-        <span className="bg-surface-muted text-foreground-muted rounded-full px-2 py-0.5 font-mono text-xs">
+        <span className="bg-surface-muted text-foreground-muted rounded-full px-2 py-0.5 font-mono text-xs tabular-nums">
           {count}
         </span>
       </h2>
@@ -429,7 +429,7 @@ const Content = () => {
 const App = () => (
   <div className="flex min-h-dvh flex-col">
     <a
-      className="focus:bg-surface-base sr-only px-4 py-2 text-sm focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded focus:shadow"
+      className="focus-visible:bg-surface-base sr-only px-4 py-2 text-sm focus-visible:not-sr-only focus-visible:fixed focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:rounded focus-visible:shadow"
       href="#main"
     >
       Skip to content

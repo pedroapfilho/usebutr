@@ -1,9 +1,10 @@
 import { defineConfig } from "oxlint";
 import awesomeness from "oxlint-config-awesomeness";
 import shadcn from "oxlint-config-awesomeness/shadcn";
+import systomic from "oxlint-config-awesomeness/systomic";
 
 export default defineConfig({
-  extends: [awesomeness, shadcn],
+  extends: [awesomeness, shadcn, systomic],
   ignorePatterns: [
     ".github/ci/*.mjs",
     "apps/demo-expo-web/src/uniwind-types.d.ts",

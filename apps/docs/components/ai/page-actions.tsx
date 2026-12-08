@@ -3,7 +3,7 @@
 import { usePathname } from "fumadocs-core/framework";
 import { useCopyButton } from "fumadocs-ui/utils/use-copy-button";
 import { Check, ChevronDown, Copy, ExternalLinkIcon, TextIcon } from "lucide-react";
-import { type ComponentProps, useMemo, useTransition } from "react";
+import { type ComponentProps, useMemo, useState, useTransition } from "react";
 
 import { cn } from "../../lib/cn";
 import { Button, buttonVariants } from "../ui/button";
@@ -24,9 +24,12 @@ const MarkdownCopyButton = ({
   markdownUrl: string;
 }) => {
   const [isPending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
 
   const [checked, onClick] = useCopyButton(() => {
     startTransition(async () => {
+      setFailed(false);
+
       try {
         const cached = cache.get(markdownUrl);
 
@@ -59,6 +62,7 @@ const MarkdownCopyButton = ({
         ]);
       } catch (error) {
         console.error(`Copy Markdown failed for ${markdownUrl}`, error);
+        setFailed(true);
       }
     });
   });
@@ -78,8 +82,8 @@ const MarkdownCopyButton = ({
         props.className,
       )}
     >
-      {checked ? <Check /> : <Copy />}
-      {props.children ?? "Copy Markdown"}
+      {checked && !failed ? <Check /> : <Copy />}
+      {failed ? "Copy failed" : (props.children ?? "Copy Markdown")}
     </button>
   );
 };

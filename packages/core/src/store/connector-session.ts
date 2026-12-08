@@ -49,6 +49,7 @@ const closeAfterOpen = async (opening: Promise<void>, close: () => Promise<void>
   try {
     await opening;
   } catch {
+    // The timeout already failed this attempt, and a session that never opened has nothing to close.
     return;
   }
 

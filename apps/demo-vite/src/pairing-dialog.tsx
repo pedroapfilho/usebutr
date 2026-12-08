@@ -5,10 +5,12 @@ import { renderSVG } from "uqr";
 import { clearPairingUri, usePairingUri } from "./pairing-store";
 import { useModalDialog } from "./use-modal-dialog";
 
+const COPY_LABELS = { copied: "Copied", failed: "Copy failed", idle: "Copy URI" };
+
 const PairingDialog = () => {
   const uri = usePairingUri();
   const { connectingId } = useConnect();
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | "idle">("idle");
 
   const open = uri !== null;
 
@@ -29,7 +31,7 @@ const PairingDialog = () => {
 
     const handleClose = () => {
       clearPairingUri();
-      setCopied(false);
+      setCopyStatus("idle");
     };
 
     dialog.addEventListener("close", handleClose);
@@ -46,9 +48,10 @@ const PairingDialog = () => {
 
     try {
       await navigator.clipboard.writeText(uri);
-      setCopied(true);
+      setCopyStatus("copied");
     } catch (error) {
       console.error("[demo] failed to copy pairing URI:", error);
+      setCopyStatus("failed");
     }
   };
 
@@ -91,7 +94,7 @@ const PairingDialog = () => {
           }}
           type="button"
         >
-          {copied ? "Copied" : "Copy URI"}
+          {COPY_LABELS[copyStatus]}
         </button>
         <p aria-live="polite" className="text-foreground-muted text-center text-xs">
           Scan the code with a WalletConnect-compatible mobile wallet, or copy the URI into a

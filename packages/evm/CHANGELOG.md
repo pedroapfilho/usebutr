@@ -1,5 +1,12 @@
 # @usebutr/evm
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`dbe87dd`](https://github.com/pedroapfilho/usebutr/commit/dbe87dd09a6a38d2363e4d6e628e64f11d67f844)]:
+  - @usebutr/adapter-kit@1.0.1
+
 ## 5.0.0
 
 ### Major Changes

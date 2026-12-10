@@ -1,5 +1,18 @@
 # @usebutr/wallets
 
+## 3.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`dbe87dd`](https://github.com/pedroapfilho/usebutr/commit/dbe87dd09a6a38d2363e4d6e628e64f11d67f844)]:
+  - @usebutr/adapter-kit@1.0.1
+  - @usebutr/wallet-standard-shared@6.0.1
+  - @usebutr/bitcoin@5.0.1
+  - @usebutr/evm@5.0.1
+  - @usebutr/polkadot@5.0.1
+  - @usebutr/sui@5.0.1
+  - @usebutr/svm@5.0.1
+
 ## 3.0.3
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @usebutr/adapter-kit
 
+## 1.0.1
+
+### Patch Changes
+
+- [#267](https://github.com/pedroapfilho/usebutr/pull/267) [`dbe87dd`](https://github.com/pedroapfilho/usebutr/commit/dbe87dd09a6a38d2363e4d6e628e64f11d67f844) Thanks [@pedroapfilho](https://github.com/pedroapfilho)! - Wallets named in a non-Latin script keep their own `walletKey` and Wallet Standard id. They used to collapse to an empty key, so `groupByWallet` merged them into one row and discovery dropped all but the first.
+
 ## 1.0.0
 
 ### Major Changes

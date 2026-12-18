@@ -129,6 +129,34 @@ describe("buildInjectedPolkadotAdapter", () => {
     expect(extension.provider.enable).toHaveBeenCalledWith("butr");
   });
 
+  it("does not reopen an extension after disconnect while enable is pending", async () => {
+    const extension = makeExtension();
+    const adapter = build(extension);
+    const opening = adapter.connect();
+    await adapter.disconnect?.();
+    await opening;
+    expect(await adapter.getAccounts()).toEqual([]);
+    expect(adapter.subscribe).toBeUndefined();
+  });
+
+  it("keeps the new signer when an older enable resolves last", async () => {
+    const first = makeExtension();
+    const second = makeExtension({ accounts: [BOB] });
+    vi.mocked(first.provider.enable)
+      .mockImplementationOnce(async () => {
+        await Promise.resolve();
+
+        return first.injected;
+      })
+      .mockResolvedValue(second.injected);
+    const adapter = build(first);
+    const old = adapter.connect();
+    await adapter.connect();
+    await old;
+    expect(await adapter.getSigner()).toMatchObject({ extension: second.injected });
+    expect(second.unsubscribeCalls()).toBe(0);
+  });
+
   it("defines no restore, since enable() may prompt", async () => {
     const extension = makeExtension();
     expect(build(extension).restore).toBeUndefined();

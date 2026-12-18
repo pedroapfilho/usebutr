@@ -89,6 +89,12 @@ type RoutedChainTargetInput<Exposed extends ExposedAccount> = ChainTargetInput &
   start: string;
 };
 
+type SwitchingChainTarget = ChainTarget<Promise<void>> & {
+  exclusive: <Args extends ReadonlyArray<unknown>, Result>(
+    operation: (...args: Args) => Promise<Result>,
+  ) => (...args: Args) => Promise<Result>;
+};
+
 type SwitchingChainTargetInput = ChainTargetInput & {
   /** Whether the wallet can be asked to move to `chain` at all. */
   canSwitch: (chain: ChainBase) => boolean;
@@ -262,7 +268,9 @@ const createSwitchingChainTarget = ({
   switchTo,
   unknownChain,
   ...input
-}: SwitchingChainTargetInput): ChainTarget<Promise<void>> => {
+}: SwitchingChainTargetInput): SwitchingChainTarget => {
+  let busy = false;
+
   return {
     ...createAccountTarget(input),
     chain: async (requested) => {
@@ -293,6 +301,24 @@ const createSwitchingChainTarget = ({
         throw unknownChain?.(error) === true ? cannotSwitch(error) : error;
       }
     },
+    exclusive:
+      (operation) =>
+      async (...args) => {
+        if (busy) {
+          throw new ConnectionError(
+            "RequestPending",
+            `Wallet ${input.wallet} has a pending transaction or network switch`,
+          );
+        }
+
+        busy = true;
+
+        try {
+          return await operation(...args);
+        } finally {
+          busy = false;
+        }
+      },
   };
 };
 

@@ -97,9 +97,13 @@ What switching means depends on the transport:
   (Unisat, Xverse).
 - **Ledger** and **injected Polkadot** adapters have no `switchChain`.
 
-Either way the new chain arrives as an `accountsChanged` event, bridged
-automatically into `wallet.account.chain`. To send one transaction on another
-chain without switching the UI, pass `chain` to `sendTx` instead; see
+Adapters report a chain change through `accountsChanged`. The manager updates
+`wallet.account.chain` when it receives the new accounts.
+
+On EVM and injected Bitcoin, wait for a send, transaction signature, or
+network switch to finish before starting another one on the same adapter.
+Overlapping calls reject with `RequestPending` because they share the wallet's
+network. Passing `chain` to `sendTx` can also switch that network. See
 [Send a transaction](/guides/transactions#chain-routing).
 
 <Callout type="info">

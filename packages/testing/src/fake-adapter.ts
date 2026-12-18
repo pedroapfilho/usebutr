@@ -299,15 +299,15 @@ const buildEvm = (options: FakeAdapterOptions): FakeAdapter<"evm"> => {
       settle(() => {
         wallet.accountFor();
       }),
-    sendTx: async (_tx, txOptions) => {
+    sendTx: target.exclusive(async (_tx, txOptions) => {
       const account = wallet.accountFor(txOptions?.account);
       await target.chain(txOptions?.chain);
       wallet.record("sendTx", account, wallet.currentChain().id);
 
       return bytesToHexPrefixed(wallet.nextBytes(32));
-    },
+    }),
     signMessage: wallet.signMessage,
-    switchChain: target.chain,
+    switchChain: target.exclusive(target.chain),
   };
 
   return wallet.finish(adapter);

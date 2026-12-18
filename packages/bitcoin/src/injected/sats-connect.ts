@@ -230,16 +230,18 @@ const buildSatsConnectAdapter = (
 
     // The account is matched after the move: its address only exists on the
     // network it was built for.
-    async sendTx({ amount, recipient }: BitcoinTransfer, options?: TransactionOptions) {
-      await moveTo(options?.chain);
-      target.account(session.slice(0, 1), options?.account);
+    sendTx: target.exclusive(
+      async ({ amount, recipient }: BitcoinTransfer, options?: TransactionOptions) => {
+        await moveTo(options?.chain);
+        target.account(session.slice(0, 1), options?.account);
 
-      const result = await callRequest("sendTransfer", sendTransferResultSchema, {
-        recipients: [{ address: recipient, amount: Number(amount) }],
-      });
+        const result = await callRequest("sendTransfer", sendTransferResultSchema, {
+          recipients: [{ address: recipient, amount: Number(amount) }],
+        });
 
-      return result.txid;
-    },
+        return result.txid;
+      },
+    ),
 
     async signMessage(message, options) {
       const address = target.account(session, options?.account);
@@ -252,7 +254,7 @@ const buildSatsConnectAdapter = (
       return { signature: base64ToBytes(result.signature), signedMessage: message };
     },
 
-    async signTransaction(psbt, options) {
+    signTransaction: target.exclusive(async (psbt, options) => {
       await moveTo(options?.chain);
       target.account(session, options?.account);
 
@@ -261,13 +263,13 @@ const buildSatsConnectAdapter = (
       });
 
       return base64ToBytes(result.psbt);
-    },
+    }),
 
     // Xverse's own wallet events are not bridged: this reports the network
     // moves butr makes, which re-address the payment account.
     subscribe: emitter.subscribe,
 
-    switchChain: moveTo,
+    switchChain: target.exclusive(moveTo),
 
     walletKey,
   };

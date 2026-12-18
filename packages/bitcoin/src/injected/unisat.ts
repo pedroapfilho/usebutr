@@ -22,6 +22,8 @@ import { bitcoinMessageText } from "../message";
 import { GENERIC_BITCOIN_ICON } from "./icon";
 import type { InjectedIdentity } from "./identity";
 
+type NetworkRead = { addresses?: ReadonlyArray<string> };
+
 type UnisatNetwork = "livenet" | "mainnet" | "signet" | "testnet";
 
 /** The only networks UniSat's `switchNetwork` accepts. */
@@ -106,21 +108,25 @@ const buildUnisatAdapter = (
     return match;
   };
 
+  const labelChain = async () => {
+    try {
+      return await readChain();
+    } catch {
+      return chain;
+    }
+  };
+
+  const toAccounts = (addresses: ReadonlyArray<string>) =>
+    addresses.map((address) => buildAccount(address, chain));
+
   const readAccounts = async (): Promise<ReadonlyArray<Account>> => {
     const addresses = await provider.getAccounts();
 
-    if (addresses.length === 0) {
-      return [];
+    if (addresses.length > 0) {
+      chain = await labelChain();
     }
 
-    try {
-      chain = await readChain();
-    } catch {
-      // Labels only: a locked wallet may refuse `getNetwork` while still
-      // listing its accounts, which keep the last known chain.
-    }
-
-    return addresses.map((address) => buildAccount(address, chain));
+    return toAccounts(addresses);
   };
 
   const target = createSwitchingChainTarget({
@@ -186,36 +192,66 @@ const buildUnisatAdapter = (
       return { signature: base64ToBytes(signature), signedMessage: message };
     },
 
-    async signTransaction(psbt, options) {
+    signTransaction: target.exclusive(async (psbt, options) => {
       await prepare(options);
 
       return hexToBytes(await provider.signPsbt(bytesToHex(psbt)));
-    },
+    }),
 
     ...(sendBitcoin !== undefined && {
-      async sendTx({ amount, recipient }: BitcoinTransfer, options?: TransactionOptions) {
-        await prepare(options);
+      sendTx: target.exclusive(
+        async ({ amount, recipient }: BitcoinTransfer, options?: TransactionOptions) => {
+          await prepare(options);
 
-        return sendBitcoin(recipient, Number(amount));
-      },
+          return sendBitcoin(recipient, Number(amount));
+        },
+      ),
     }),
 
     ...(on !== undefined && {
       subscribe: (listener: (event: ConnectorEvent) => void) => {
-        const emit = (accounts: ReadonlyArray<Account>) => {
-          listener({ accounts, type: "accountsChanged" });
+        let subscribed = true;
+        let pending: NetworkRead | undefined;
+
+        const emit = (addresses: ReadonlyArray<string>) => {
+          listener({ accounts: toAccounts(addresses), type: "accountsChanged" });
         };
 
         const onAccountsChanged = (...args: ReadonlyArray<UnisatEventValue>) => {
-          emit(toStringArray(args[0]).map((address) => buildAccount(address, chain)));
+          if (!subscribed) {
+            return;
+          }
+
+          const addresses = toStringArray(args[0]);
+
+          if (pending) {
+            pending.addresses = addresses;
+          }
+
+          emit(addresses);
         };
 
-        // The network is wallet-wide, so a change moves every account with it.
         const reemitAccounts = async () => {
+          if (!subscribed) {
+            return;
+          }
+
+          const read: NetworkRead = {};
+          pending = read;
+
           try {
-            emit(await readAccounts());
+            const [addresses, network] = await Promise.all([provider.getAccounts(), labelChain()]);
+
+            if (pending === read) {
+              chain = network;
+              emit(read.addresses ?? addresses);
+            }
           } catch (error) {
             logWarn(`${name} accounts could not be re-read after a network change:`, error);
+          } finally {
+            if (pending === read) {
+              pending = undefined;
+            }
           }
         };
 
@@ -227,13 +263,15 @@ const buildUnisatAdapter = (
         on("networkChanged", onNetworkChanged);
 
         return () => {
+          subscribed = false;
+          pending = undefined;
           provider.removeListener?.("accountsChanged", onAccountsChanged);
           provider.removeListener?.("networkChanged", onNetworkChanged);
         };
       },
     }),
 
-    ...(switchNetwork !== undefined && { switchChain: target.chain }),
+    ...(switchNetwork !== undefined && { switchChain: target.exclusive(target.chain) }),
 
     walletKey,
   };

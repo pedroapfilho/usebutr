@@ -101,6 +101,18 @@ const createEvmAndSvmAdapters = async (
   return { evm, svm };
 };
 
+const delayedDisconnectProvider = () => {
+  const provider = createFakeProvider();
+  const disconnect = provider.disconnect;
+  vi.spyOn(provider, "disconnect").mockImplementation(async () => {
+    await Promise.resolve();
+
+    return disconnect();
+  });
+
+  return provider;
+};
+
 describe("createWalletConnectAdapters (one session across namespaces)", () => {
   it("pairs every requested namespace in a single provider.connect", async () => {
     const provider = createFakeProvider();
@@ -165,6 +177,30 @@ describe("createWalletConnectAdapters (one session across namespaces)", () => {
     await svm.disconnect?.();
     expect(provider.disconnectCalls()).toBe(1);
     expect(provider.session).toBeNull();
+  });
+
+  it("waits for the previous session to close before pairing again", async () => {
+    const provider = delayedDisconnectProvider();
+    const { evm, svm } = await createEvmAndSvmAdapters(provider);
+    await evm.connect();
+
+    const end = evm.disconnect?.();
+    const reconnect = svm.connect();
+    await Promise.all([end, reconnect]);
+    expect(provider.connectCalls).toHaveLength(2);
+    await expect(svm.restore?.()).resolves.toBeUndefined();
+  });
+
+  it("shares a pending disconnect and refuses silent restore until it finishes", async () => {
+    const provider = delayedDisconnectProvider();
+    const { evm, svm } = await createEvmAndSvmAdapters(provider);
+    await evm.connect();
+
+    const end = evm.disconnect?.();
+    const duplicate = evm.disconnect?.();
+    await expect(svm.restore?.()).rejects.toThrow(/No WalletConnect session/v);
+    await Promise.all([end, duplicate]);
+    expect(provider.disconnect).toHaveBeenCalledOnce();
   });
 
   it("disconnects the session when the only connected adapter disconnects", async () => {

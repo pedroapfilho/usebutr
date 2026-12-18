@@ -296,6 +296,20 @@ describe("buildSatsConnectAdapter", () => {
   });
 
   describe("signTransaction", () => {
+    it("prevents a network switch while signing on mainnet", async () => {
+      const adapter = await connected();
+
+      const signing = adapter.signTransaction?.(new Uint8Array([1]), {
+        chain: BITCOIN_CHAINS.mainnet,
+      });
+
+      await expect(adapter.switchChain?.(BITCOIN_CHAINS.testnet)).rejects.toMatchObject({
+        kind: "RequestPending",
+      });
+      await signing;
+      await expect(adapter.switchChain?.(BITCOIN_CHAINS.testnet)).resolves.toBeUndefined();
+    });
+
     it("base64-bridges the PSBT through signPsbt", async () => {
       const provider = buildXverse();
       const adapter = await connected(provider);

@@ -236,6 +236,20 @@ describe("buildUnisatAdapter", () => {
   });
 
   describe("signTransaction", () => {
+    it("prevents a network switch while signing on mainnet", async () => {
+      const adapter = buildAdapter(buildProvider());
+
+      const signing = adapter.signTransaction?.(new Uint8Array([1]), {
+        chain: BITCOIN_CHAINS.mainnet,
+      });
+
+      await expect(adapter.switchChain?.(BITCOIN_CHAINS.testnet)).rejects.toMatchObject({
+        kind: "RequestPending",
+      });
+      await signing;
+      await expect(adapter.switchChain?.(BITCOIN_CHAINS.testnet)).resolves.toBeUndefined();
+    });
+
     it("hex-encodes the PSBT and decodes the signed result", async () => {
       const provider = buildProvider();
 
@@ -386,6 +400,31 @@ describe("buildUnisatAdapter", () => {
 
       const empty = { accounts: [], type: "accountsChanged" };
       expect(listener.mock.calls).toEqual([[empty], [empty], [empty]]);
+    });
+
+    it("uses newer addresses when a pending network read finishes", async () => {
+      const provider = buildProvider();
+      provider.getNetwork.mockResolvedValue("testnet");
+      const listener = vi.fn<(event: ConnectorEvent) => void>();
+      buildAdapter(provider).subscribe?.(listener);
+      listenerFor(provider, "networkChanged")?.();
+      listenerFor(provider, "accountsChanged")?.([TESTNET_ADDRESS]);
+      await flushMicrotasks();
+
+      expect(listener).toHaveBeenLastCalledWith({
+        accounts: [buildAccount(TESTNET_ADDRESS, BITCOIN_CHAINS.testnet)],
+        type: "accountsChanged",
+      });
+    });
+
+    it("does not deliver a network read after unsubscribe", async () => {
+      const provider = buildProvider();
+      const listener = vi.fn<(event: ConnectorEvent) => void>();
+      const unsubscribe = buildAdapter(provider).subscribe?.(listener);
+      listenerFor(provider, "networkChanged")?.();
+      unsubscribe?.();
+      await flushMicrotasks();
+      expect(listener).not.toHaveBeenCalled();
     });
 
     it("networkChanged re-reads the accounts on the wallet's new chain", async () => {

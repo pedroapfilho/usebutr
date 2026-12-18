@@ -1,6 +1,6 @@
 {
   "name": "@usebutr/testing",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Test helpers for butr: fake adapters, fake persistence and the adapter contract suite.",
   "keywords": [
     "butr",

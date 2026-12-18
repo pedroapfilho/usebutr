@@ -1,5 +1,12 @@
 # @usebutr/react
 
+## 3.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`ac2f84e`](https://github.com/pedroapfilho/usebutr/commit/ac2f84e3dec08bf7840e89ede7689fb69fbdb848)]:
+  - @usebutr/core@6.0.1
+
 ## 3.0.1
 
 ### Patch Changes

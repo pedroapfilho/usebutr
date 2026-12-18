@@ -75,6 +75,7 @@ const buildInjectedPolkadotAdapter = (
   provider: InjectedWindowProvider,
 ): PolkadotAdapter => {
   let session: InjectedSession | null = null;
+  let generation = 0;
   const emitter = createConnectorEmitter();
   const target = createAccountTarget({ platform: "polkadot", wallet: displayName });
 
@@ -125,10 +126,17 @@ const buildInjectedPolkadotAdapter = (
     chainPlatform: "polkadot",
 
     async connect() {
-      openSession(await provider.enable(DAPP_NAME));
+      generation += 1;
+      const started = generation;
+      const injected = await provider.enable(DAPP_NAME);
+
+      if (generation === started) {
+        openSession(injected);
+      }
     },
 
     async disconnect() {
+      generation += 1;
       closeSession();
       await Promise.resolve();
     },

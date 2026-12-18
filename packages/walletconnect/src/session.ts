@@ -42,6 +42,7 @@ const createWalletConnectSession = ({
 }: CreateWalletConnectSessionInput): WalletConnectSession => {
   const connected = new Set<symbol>();
   let pairing: Promise<void> | null = null;
+  let closing: Promise<void> | null = null;
   let displayUriListener: Eip1193Listener | null = null;
 
   const attachPairingListener = (): void => {
@@ -105,6 +106,10 @@ const createWalletConnectSession = ({
 
       return {
         async connect() {
+          if (closing) {
+            await closing;
+          }
+
           if (!hasNamespace(namespace)) {
             await ensurePaired();
 
@@ -119,6 +124,10 @@ const createWalletConnectSession = ({
         async disconnect() {
           connected.delete(member);
 
+          if (closing) {
+            return closing;
+          }
+
           if (connected.size > 0) {
             return;
           }
@@ -129,11 +138,17 @@ const createWalletConnectSession = ({
             return;
           }
 
-          await provider.disconnect();
+          closing = provider.disconnect();
+
+          try {
+            await closing;
+          } finally {
+            closing = null;
+          }
         },
 
         async restore() {
-          if (!provider.session) {
+          if (closing || !provider.session) {
             throw new Error("No WalletConnect session for silent reconnect");
           }
 

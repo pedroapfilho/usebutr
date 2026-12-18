@@ -14,6 +14,7 @@ import type { WalletState } from "./types";
 
 /** The store's state: `WalletState` plus what only the reducer reads. */
 type StoreState = WalletState & {
+  connectingAttempt: symbol | null;
   /** The user connected or picked the active wallet or a selection. The
    *  stored preferences predate that choice, so `HYDRATED` keeps it. */
   userChose: boolean;
@@ -25,9 +26,9 @@ type WalletEvent =
   | { connectorId: string; entry: ConnectedWallet; type: "ENTRY_RESTORED" }
   | { connectorId: string; type: "RESTORE_FAILED" }
   | { activeConnectorId: string | null; selection: StoredSelectionRecord; type: "HYDRATED" }
-  | { connectorId: string; type: "CONNECT_STARTED" }
-  | { connectorId: string; entry: ConnectedWallet; type: "CONNECT_SUCCEEDED" }
-  | { connectorId: string; error: ConnectionError; type: "CONNECT_FAILED" }
+  | { attempt: symbol; connectorId: string; type: "CONNECT_STARTED" }
+  | { attempt: symbol; connectorId: string; entry: ConnectedWallet; type: "CONNECT_SUCCEEDED" }
+  | { attempt: symbol; error: ConnectionError; type: "CONNECT_FAILED" }
   | { type: "STATUS_RESET" }
   | {
       accounts: ReadonlyArray<Account>;
@@ -45,6 +46,7 @@ type WalletEvent =
 const initialState: StoreState = {
   activeConnectorId: null,
   adapters: [],
+  connectingAttempt: null,
   connectingConnectorId: null,
   connectionError: null,
   connectionStatus: "idle",
@@ -225,6 +227,7 @@ const apply = (state: StoreState, event: WalletEvent): StoreState => {
     case "CONNECT_STARTED": {
       return {
         ...state,
+        connectingAttempt: event.attempt,
         connectingConnectorId: event.connectorId,
         connectionError: null,
         connectionStatus: "connecting",
@@ -234,12 +237,13 @@ const apply = (state: StoreState, event: WalletEvent): StoreState => {
 
     case "CONNECT_SUCCEEDED": {
       const { connectorId, entry } = event;
-      const isCurrentAttempt = state.connectingConnectorId === connectorId;
+      const isCurrentAttempt = state.connectingAttempt === event.attempt;
 
       return {
         ...state,
         activeConnectorId: connectorId,
         ...(isCurrentAttempt && {
+          connectingAttempt: null,
           connectingConnectorId: null,
           connectionError: null,
           connectionStatus: "success" as const,
@@ -255,12 +259,13 @@ const apply = (state: StoreState, event: WalletEvent): StoreState => {
     }
 
     case "CONNECT_FAILED": {
-      if (state.connectingConnectorId !== event.connectorId) {
+      if (state.connectingAttempt !== event.attempt) {
         return state;
       }
 
       return {
         ...state,
+        connectingAttempt: null,
         connectingConnectorId: null,
         connectionError: event.error,
         connectionStatus: "error",
@@ -274,6 +279,7 @@ const apply = (state: StoreState, event: WalletEvent): StoreState => {
 
       return {
         ...state,
+        connectingAttempt: null,
         connectingConnectorId: null,
         connectionError: null,
         connectionStatus: "idle",

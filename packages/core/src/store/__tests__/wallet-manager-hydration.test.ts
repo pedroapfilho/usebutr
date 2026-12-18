@@ -285,6 +285,46 @@ describe("hydration", () => {
     expect(manager.getState().pool.get("metamask")).toBe(wallet);
   });
 
+  it("forgets stored wallets when disconnectAll runs before the load resolves", async () => {
+    const adapter = evmAdapter("metamask");
+    const storage = createMemoryPersistence({ pool: poolOf(adapter, svmAdapter("phantom")) });
+    const manager = createWalletManager({ sources: [staticSource(adapter)], storage });
+    manager.start();
+    manager.disconnectAll();
+    await flush();
+
+    expect(adapter.restore).not.toHaveBeenCalled();
+    expect(manager.getState().pool.size).toBe(0);
+    expect(lastSave(storage)).toMatchObject({ isUserDisconnected: true, pool: {} });
+  });
+
+  it("keeps only the remaining seed when one wallet disconnects during load", async () => {
+    const first = evmAdapter("first");
+    const second = evmAdapter("second");
+
+    const initialState = {
+      activeConnectorId: first.id,
+      pool: poolOf(first, second),
+      selection: {},
+    };
+
+    const storage = createMemoryPersistence(initialState);
+
+    const manager = createWalletManager(
+      { sources: [staticSource(first, second)], storage },
+      { initialState },
+    );
+
+    manager.start();
+    manager.disconnect(first.id);
+    await flush();
+
+    expect(first.restore).not.toHaveBeenCalled();
+    expect(second.restore).toHaveBeenCalledOnce();
+    expect(lastSave(storage)).toMatchObject({ isUserDisconnected: true });
+    expect(Object.keys(lastSave(storage)?.pool ?? {})).toEqual([second.id]);
+  });
+
   it("does not silently reconnect a wallet the user connected before storage loaded", async () => {
     const onHydrated = vi.fn<Callbacks["onHydrated"]>();
     const metamask = evmAdapter("metamask");
@@ -297,12 +337,13 @@ describe("hydration", () => {
     await manager.connect("metamask");
     load.resolve({
       activeConnectorId: "metamask",
-      isUserDisconnected: false,
+      isUserDisconnected: true,
       pool: poolOf(metamask),
       selection: {},
     });
     await flush();
 
+    expect(manager.getState().isUserDisconnected).toBe(false);
     expect(metamask.connect).toHaveBeenCalledExactlyOnceWith();
     expect(manager.getState().dormant.size).toBe(0);
     expect(onHydrated).toHaveBeenCalledExactlyOnceWith({

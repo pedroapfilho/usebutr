@@ -158,7 +158,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
     // EVM wallets have one global network, so a `chain` switches it before
     // the send rather than routing the one call. `from` is always the
     // resolved account, replacing any `from` inside `tx`.
-    async sendTx(tx, options) {
+    sendTx: target.exclusive(async (tx, options) => {
       const from = await resolveAddress(options?.account);
       await target.chain(options?.chain);
 
@@ -172,7 +172,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
       }
 
       return hash;
-    },
+    }),
 
     async signMessage(message, options) {
       const address = await resolveAddress(options?.account);
@@ -190,11 +190,16 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
     },
 
     subscribe(listener) {
+      let revision = 0;
+
       const synchronize = async (known?: KnownAccountState) => {
+        revision += 1;
+        const started = revision;
+
         try {
           const accounts = await readAccounts(provider, known);
 
-          if (accounts.length > 0) {
+          if (started === revision && accounts.length > 0) {
             listener({ accounts, type: "accountsChanged" });
           }
         } catch {
@@ -206,6 +211,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
         const addresses = toStringArray(args[0]);
 
         if (addresses.length === 0) {
+          revision += 1;
           listener({ accounts: [], type: "accountsChanged" });
 
           return;
@@ -223,6 +229,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
       };
 
       const onDisconnect: Eip1193Listener = () => {
+        revision += 1;
         listener({ type: "disconnected" });
       };
 
@@ -236,6 +243,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
       provider.on("disconnect", onDisconnect);
 
       return () => {
+        revision += 1;
         provider.removeListener("accountsChanged", onAccountsChanged);
         provider.removeListener("chainChanged", onChainChanged);
         provider.removeListener("connect", onConnect);
@@ -243,7 +251,7 @@ const createEip1193Core = (identity: EvmIdentity, provider: Eip1193Provider): Ei
       };
     },
 
-    switchChain: target.chain,
+    switchChain: target.exclusive(target.chain),
 
     walletKey: identity.walletKey,
   };

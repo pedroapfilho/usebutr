@@ -246,6 +246,26 @@ describe("buildEvmAdapter sendTx()", () => {
     });
   });
 
+  it("keeps a second transaction from moving the first to another network", async () => {
+    const provider = connectedProvider();
+    let chain = "0x1";
+    provider.setHandler("eth_chainId", () => chain);
+    provider.setHandler("wallet_switchEthereumChain", () => {
+      chain = "0x89";
+
+      return null;
+    });
+    provider.setHandler("eth_sendTransaction", () => chain);
+    const adapter = buildEvmAdapter(INFO, provider);
+    const first = adapter.sendTx?.({}, { chain: EVM_CHAINS.ethereum });
+    const second = adapter.sendTx?.({}, { chain: EVM_CHAINS.polygon });
+    const results = await Promise.allSettled([first, second]);
+    expect(results[0]).toEqual({ status: "fulfilled", value: "0x1" });
+    expect(results[1]).toMatchObject({ reason: { kind: "RequestPending" }, status: "rejected" });
+    expect(provider.methods()).not.toContain("wallet_switchEthereumChain");
+    await expect(adapter.sendTx?.({}, { chain: EVM_CHAINS.polygon })).resolves.toBe("0x89");
+  });
+
   it("switches the wallet's network first when `chain` differs from eth_chainId", async () => {
     const provider = connectedProvider();
     provider.setHandler("eth_sendTransaction", () => "0xtxhash");
@@ -290,10 +310,12 @@ describe("buildEvmAdapter sendTx()", () => {
       throw new Error("User rejected the request");
     });
 
-    await expect(
-      buildEvmAdapter(INFO, provider).sendTx?.({ to: "0xCCC" }, { chain: EVM_CHAINS.polygon }),
-    ).rejects.toThrow(/User rejected/v);
+    const adapter = buildEvmAdapter(INFO, provider);
+    await expect(adapter.sendTx?.({ to: "0xCCC" }, { chain: EVM_CHAINS.polygon })).rejects.toThrow(
+      /User rejected/v,
+    );
     expect(provider.methods()).not.toContain("eth_sendTransaction");
+    await expect(adapter.switchChain?.(EVM_CHAINS.ethereum)).resolves.toBeUndefined();
   });
 
   it("throws when the wallet returns no transaction hash", async () => {
@@ -400,6 +422,47 @@ const subscribe = (provider: MockProviderHandle) => {
 };
 
 describe("buildEvmAdapter subscribe()", () => {
+  it("does not publish an earlier account read over a newer chain", async () => {
+    const provider = connectedProvider(["0xBBB"]);
+    vi.spyOn(provider, "request").mockImplementationOnce(async () => {
+      await flush();
+
+      return "0x1";
+    });
+    const { listener, unsubscribe } = subscribe(provider);
+    provider.emit("accountsChanged", ["0xAAA"]);
+    provider.emit("chainChanged", "0x89");
+    await flush();
+
+    expect(listener).toHaveBeenCalledExactlyOnceWith({
+      accounts: [buildAccount("0xBBB", EVM_CHAINS.polygon)],
+      type: "accountsChanged",
+    });
+    unsubscribe?.();
+  });
+
+  it.each(["unsubscribe", "disconnect", "empty"])(
+    "discards pending reads after %s",
+    async (end) => {
+      const provider = connectedProvider();
+      const { listener, unsubscribe } = subscribe(provider);
+      provider.emit("accountsChanged", ["0xAAA"]);
+
+      if (end === "unsubscribe") {
+        unsubscribe?.();
+      } else if (end === "disconnect") {
+        provider.emit("disconnect");
+      } else {
+        provider.emit("accountsChanged", []);
+      }
+
+      listener.mockClear();
+      await flush();
+      expect(listener).not.toHaveBeenCalled();
+      unsubscribe?.();
+    },
+  );
+
   it("bridges accountsChanged into accountsChanged, active first, without reading accounts again", async () => {
     const provider = createMockProvider();
     provider.setHandler("eth_chainId", () => "0x89");

@@ -46,7 +46,7 @@ type RestoreResult =
   | { connectorId: string; ok: true }
   | { connectorId: string; error: ConnectionError; ok: false };
 
-type ConnectionLifetime = { pending: number };
+type ConnectionLifetime = { closeWhenIdle?: WalletAdapter; pending: number };
 
 /** `"restoring"`: storage is loaded and its entries are reconnecting. */
 type HydrationPhase = "idle" | "loading" | "restoring" | "done";
@@ -106,11 +106,37 @@ const createWalletManager = (
     return lifetime;
   };
 
-  const releaseLifetime = (connectorId: string, lifetime: ConnectionLifetime) => {
+  // Discovery caches an adapter and hands it back on the next connect, so a
+  // session the pool does not hold must not stay open on it.
+  const closeUnlessPooled = async (connector: WalletAdapter) => {
+    if (getState().pool.get(connector.id)?.connector === connector) {
+      return;
+    }
+
+    const lifetime = lifetimes.get(connector.id);
+
+    if (lifetime) {
+      lifetime.closeWhenIdle = connector;
+
+      return;
+    }
+
+    await teardown(connector);
+  };
+
+  const releaseLifetime = async (connectorId: string, lifetime: ConnectionLifetime) => {
     lifetime.pending -= 1;
 
-    if (lifetime.pending === 0 && lifetimes.get(connectorId) === lifetime) {
+    if (lifetime.pending !== 0) {
+      return;
+    }
+
+    if (lifetimes.get(connectorId) === lifetime) {
       lifetimes.delete(connectorId);
+    }
+
+    if (lifetime.closeWhenIdle) {
+      await closeUnlessPooled(lifetime.closeWhenIdle);
     }
   };
 
@@ -131,6 +157,8 @@ const createWalletManager = (
   };
 
   let hydration: HydrationPhase = "idle";
+  let intentChanged = false;
+  let forgotten: Set<string> | "all" = new Set();
   /** False after a `load` that rejected: storage that could not be read is
    *  never overwritten with the empty state standing in for it. */
   let storageLoaded = false;
@@ -188,36 +216,25 @@ const createWalletManager = (
     },
   });
 
-  // Discovery caches an adapter and hands it back on the next connect, so a
-  // session the pool does not hold must not stay open on it.
-  const closeUnlessPooled = async (connector: WalletAdapter, lifetime: ConnectionLifetime) => {
-    const current = lifetimes.get(connector.id);
-
-    if (
-      getState().pool.get(connector.id)?.connector !== connector &&
-      (current === lifetime || (current?.pending ?? 0) === 0)
-    ) {
-      await teardown(connector);
-    }
-  };
-
   const commitSession = async (
     wallet: ConnectedWallet,
     lifetime: ConnectionLifetime,
-    type: "CONNECT_SUCCEEDED" | "ENTRY_RESTORED",
+    attempt?: symbol,
   ) => {
     const connectorId = wallet.connector.id;
 
-    if (
-      lifetimes.get(connectorId) !== lifetime ||
-      !dispatch({ connectorId, entry: wallet, type })
-    ) {
-      await closeUnlessPooled(wallet.connector, lifetime);
+    const event: WalletEvent =
+      attempt === undefined
+        ? { connectorId, entry: wallet, type: "ENTRY_RESTORED" }
+        : { attempt, connectorId, entry: wallet, type: "CONNECT_SUCCEEDED" };
+
+    if (lifetimes.get(connectorId) !== lifetime || !dispatch(event)) {
+      await closeUnlessPooled(wallet.connector);
 
       return false;
     }
 
-    safely("onConnect", config.onConnect, wallet, { reconnected: type === "ENTRY_RESTORED" });
+    safely("onConnect", config.onConnect, wallet, { reconnected: attempt === undefined });
 
     return true;
   };
@@ -235,11 +252,11 @@ const createWalletManager = (
 
     try {
       const wallet = await openSession(adapter, {
-        close: () => closeUnlessPooled(adapter, lifetime),
+        close: () => closeUnlessPooled(adapter),
         restore: true,
       });
 
-      if (!(await commitSession(wallet, lifetime, "ENTRY_RESTORED"))) {
+      if (!(await commitSession(wallet, lifetime))) {
         return null;
       }
 
@@ -253,7 +270,7 @@ const createWalletManager = (
 
       return { connectorId, error: toConnectionError(error), ok: false };
     } finally {
-      releaseLifetime(connectorId, lifetime);
+      await releaseLifetime(connectorId, lifetime);
     }
   };
 
@@ -276,9 +293,20 @@ const createWalletManager = (
       reportStorageError(error);
     }
 
+    if (forgotten === "all") {
+      persisted = EMPTY_PERSISTED;
+    } else if (forgotten.size > 0) {
+      const excluded = forgotten;
+      const entries = Object.entries(persisted.pool).filter(([id]) => !excluded.has(id));
+      persisted = { ...persisted, pool: Object.fromEntries(entries) };
+      forgotten.clear();
+    }
+
     dispatch({
       entries: persisted.pool,
-      isUserDisconnected: persisted.isUserDisconnected,
+      isUserDisconnected: intentChanged
+        ? getState().isUserDisconnected
+        : persisted.isUserDisconnected,
       type: "STORAGE_LOADED",
     });
     hydration = "restoring";
@@ -342,7 +370,9 @@ const createWalletManager = (
 
     connect: async (connectorId) => {
       const lifetime = lifetimeOf(connectorId);
-      dispatch({ connectorId, type: "CONNECT_STARTED" });
+      const attempt = Symbol(connectorId);
+      intentChanged = true;
+      dispatch({ attempt, connectorId, type: "CONNECT_STARTED" });
 
       const slowTimer = config.onSlowConnect
         ? setTimeout(() => {
@@ -363,11 +393,11 @@ const createWalletManager = (
         }
 
         const wallet = await openSession(connector, {
-          close: () => closeUnlessPooled(connector, lifetime),
+          close: () => closeUnlessPooled(connector),
           restore: false,
         });
 
-        if (!(await commitSession(wallet, lifetime, "CONNECT_SUCCEEDED"))) {
+        if (!(await commitSession(wallet, lifetime, attempt))) {
           throw new ConnectionError(
             "NotConnected",
             `Connection to ${connector.name} was disconnected`,
@@ -379,18 +409,30 @@ const createWalletManager = (
         const failure = toConnectionError(error);
 
         if (lifetimes.get(connectorId) === lifetime) {
-          dispatch({ connectorId, error: failure, type: "CONNECT_FAILED" });
+          dispatch({ attempt, error: failure, type: "CONNECT_FAILED" });
           safely("onConnectError", config.onConnectError, failure, connectorId);
         }
 
         throw failure;
       } finally {
-        releaseLifetime(connectorId, lifetime);
         clearTimeout(slowTimer);
+        await releaseLifetime(connectorId, lifetime);
       }
     },
 
     disconnect: (connectorId) => {
+      intentChanged = true;
+
+      if ((hydration === "idle" || hydration === "loading") && forgotten !== "all") {
+        const { pool } = getState();
+
+        if (pool.size === 1 && pool.has(connectorId)) {
+          forgotten = "all";
+        } else {
+          forgotten.add(connectorId);
+        }
+      }
+
       invalidateConnection(connectorId);
       const wallet = getState().pool.get(connectorId);
       dispatch({ byUser: true, connectorId, type: "DISCONNECTED" });
@@ -402,6 +444,8 @@ const createWalletManager = (
     },
 
     disconnectAll: () => {
+      intentChanged = true;
+      forgotten = "all";
       lifetimes.clear();
       const wallets = [...getState().pool.values()];
       dispatch({ type: "RESET" });
@@ -424,8 +468,17 @@ const createWalletManager = (
 
       try {
         await connector.requestAccounts();
+        const wallet = getState().pool.get(connectorId);
+
+        if (wallet?.connector !== connector) {
+          return;
+        }
+
         const { accounts } = await readAccounts(connector);
-        dispatch({ accounts, connectorId, type: "ACCOUNTS_CHANGED" });
+
+        if (getState().pool.get(connectorId) === wallet) {
+          dispatch({ accounts, connectorId, type: "ACCOUNTS_CHANGED" });
+        }
       } catch (error) {
         throw toConnectionError(error);
       }

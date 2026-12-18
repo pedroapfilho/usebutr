@@ -278,6 +278,54 @@ describe("createWalletManager", () => {
       expect(manager.getState().connectionStatus).toBe("success");
     });
 
+    it.each([true, false])(
+      "keeps a retry pending when the first attempt settles with success=%s",
+      async (ok) => {
+        const first = Promise.withResolvers<undefined>();
+        const retry = createGate();
+
+        const adapter = evmAdapter("wallet", {
+          connect: vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(retry.promise),
+        });
+
+        const { manager } = await startManager({ adapters: [adapter] });
+        const previous = manager.connect(adapter.id);
+        const current = manager.connect(adapter.id);
+
+        if (ok) {
+          first.resolve(undefined);
+          await previous;
+        } else {
+          first.reject(new Error("user rejected"));
+          await expect(previous).rejects.toMatchObject({ kind: "UserRejected" });
+          expect(adapter.disconnect).not.toHaveBeenCalled();
+        }
+
+        expect(manager.getState()).toMatchObject({
+          connectingConnectorId: adapter.id,
+          connectionError: null,
+          connectionStatus: "connecting",
+        });
+        retry.open();
+        await current;
+        expect(manager.getState().connectionStatus).toBe("success");
+      },
+    );
+
+    it("tears down once when both attempts fail", async () => {
+      const adapter = evmAdapter("wallet", {
+        connect: () => Promise.reject(new Error("user rejected")),
+      });
+
+      const { manager } = await startManager({ adapters: [adapter] });
+      await Promise.all([
+        rejectionOf(manager.connect(adapter.id)),
+        rejectionOf(manager.connect(adapter.id)),
+      ]);
+      expect(adapter.disconnect).toHaveBeenCalledOnce();
+      expect(manager.getState().connectionStatus).toBe("error");
+    });
+
     it("keeps the platform's selection when a pooled wallet connects again", async () => {
       const { manager } = await startManager({
         adapters: [evmAdapter("metamask"), evmAdapter("rabby")],
@@ -456,6 +504,37 @@ describe("createWalletManager", () => {
       expect(wallet?.account).toBe(second);
       expect(wallet?.accounts).toEqual([second, first]);
     });
+
+    it.each(["event", "reconnect"])(
+      "ignores a picker read superseded by a wallet %s",
+      async (change) => {
+        const read = Promise.withResolvers<ReadonlyArray<Account>>();
+
+        const adapter = evmAdapter("wallet", {
+          accounts: [first],
+          requestAccounts: () => Promise.resolve(),
+        });
+
+        const { manager } = await startManager({ adapters: [adapter] });
+        await manager.connect(adapter.id);
+        vi.mocked(adapter.getAccounts)
+          .mockReturnValueOnce(read.promise)
+          .mockResolvedValue([second]);
+        const request = manager.requestAccounts(adapter.id);
+        await flush();
+
+        if (change === "event") {
+          adapter.emit({ accounts: [second], type: "accountsChanged" });
+        } else {
+          manager.disconnect(adapter.id);
+          await manager.connect(adapter.id);
+        }
+
+        read.resolve([first]);
+        await request;
+        expect(manager.getState().pool.get(adapter.id)?.account).toBe(second);
+      },
+    );
 
     it("requestAccounts opens the picker, then refreshes the entry", async () => {
       let exposed: ReadonlyArray<Account> = [first];

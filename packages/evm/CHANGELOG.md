@@ -1,5 +1,17 @@
 # @usebutr/evm
 
+## 5.0.1
+
+### Patch Changes
+
+- [#273](https://github.com/pedroapfilho/usebutr/pull/273) [`ac2f84e`](https://github.com/pedroapfilho/usebutr/commit/ac2f84e3dec08bf7840e89ede7689fb69fbdb848) Thanks [@pedroapfilho](https://github.com/pedroapfilho)! - Keep disconnects and account changes made during hydration or a wallet prompt. Retrying the same connector keeps the latest attempt's status. EVM and UniSat ignore stale event reads, Polkadot discards superseded extension sessions, and WalletConnect waits for teardown before pairing again.
+
+  EVM and injected Bitcoin adapters reject overlapping transactions and network switches with `RequestPending` so another request cannot move a transaction to the wrong network.
+
+- Updated dependencies [[`dbe87dd`](https://github.com/pedroapfilho/usebutr/commit/dbe87dd09a6a38d2363e4d6e628e64f11d67f844), [`ac2f84e`](https://github.com/pedroapfilho/usebutr/commit/ac2f84e3dec08bf7840e89ede7689fb69fbdb848)]:
+  - @usebutr/adapter-kit@1.0.1
+  - @usebutr/core@6.0.1
+
 ## 5.0.0
 
 ### Major Changes

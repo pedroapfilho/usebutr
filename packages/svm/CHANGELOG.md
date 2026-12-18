@@ -1,5 +1,13 @@
 # @usebutr/svm
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`dbe87dd`](https://github.com/pedroapfilho/usebutr/commit/dbe87dd09a6a38d2363e4d6e628e64f11d67f844), [`ac2f84e`](https://github.com/pedroapfilho/usebutr/commit/ac2f84e3dec08bf7840e89ede7689fb69fbdb848)]:
+  - @usebutr/wallet-standard-shared@6.0.1
+  - @usebutr/core@6.0.1
+
 ## 5.0.0
 
 ### Major Changes

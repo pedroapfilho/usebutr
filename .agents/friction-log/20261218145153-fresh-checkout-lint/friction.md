@@ -1,6 +1,7 @@
 ---
 title: 'Fresh checkout lint needs the TanStack route tree'
 severity: 'minor'
+issue: 'pedroapfilho/usebutr#274'
 ---
 
 ### Expected Behavior
